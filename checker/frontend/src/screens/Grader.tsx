@@ -11,7 +11,7 @@ import { IgnoreRegion, MaskedThumb } from "../ui/IgnoreRegion";
 import { IgnoreText } from "../ui/IgnoreText";
 import { useDismiss } from "../ui/useDismiss";
 import {
-  Button, Card, Choices, Disclosure, Dot, Field, Icon, LinkText, Pill, Reveal, Segmented, T, Tappable, Tier, web,
+  Button, Card, Choices, Disclosure, Dot, Field, Icon, Lattice, LinkText, Pill, Reveal, Segmented, T, Tappable, Tier, web,
 } from "../ui/primitives";
 
 type Tab = "grade" | "integrity";
@@ -98,8 +98,9 @@ function GradeTab({ sub, reload, goIntegrity, marks, setMarks, feedback, setFeed
           <View style={{ flexDirection: "row" }}><Button small label="Review integrity" onPress={goIntegrity} /></View>
         </View>
       ) : sub.status === "queued" || sub.status === "processing" ? (
-        <View style={{ borderRadius: radii.md, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.surfaceAlt, padding: spacing.md }}>
-          <T v="footnote">The similarity check is still reading this file. You can mark it now and release the grade when the check finishes.</T>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.ms, borderRadius: radii.md, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.surfaceAlt, padding: spacing.md }}>
+          <Lattice size={16} label="Reading this file" />
+          <T v="footnote" style={{ flexShrink: 1 }}>The similarity check is still reading this file. You can mark it now and release the grade when the check finishes.</T>
         </View>
       ) : null}
 

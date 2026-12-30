@@ -9,7 +9,7 @@ import { radii, spacing, useColors } from "../theme";
 import { AppBar, Loading, Page, useFeedback, useWindowDrop } from "../ui/chrome";
 import { Count } from "../ui/fx";
 import {
-  Button, Card, Disclosure, Dot, Empty, FilePicker, Icon, LinkText, Menu, Pill, ProgressBar, Reveal, Select, T, Tappable, Tier, useFocusRing, web,
+  Button, Card, Disclosure, Dot, Empty, FilePicker, Icon, Lattice, LinkText, Menu, Pill, ProgressBar, Reveal, Select, T, Tappable, Tier, useFocusRing, web,
 } from "../ui/primitives";
 import { useUploader } from "../upload";
 
@@ -37,21 +37,27 @@ function eta(sec: number | null) {
 /** What a re-scan is doing right now: the step, how far it is, the file it is on and a time estimate. */
 function RescanStatus({ r }: { r?: RescanProgress | null }) {
   if (!r) return (
-    <View style={{ gap: 4 }}>
-      <ProgressBar value={3} />
-      <T v="footnote" c="inkSecondary">Re-scanning: starting. Results will update when it finishes.</T>
+    <View style={{ gap: 6 }}>
+      <ProgressBar />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Lattice size={14} label="Re-scanning" />
+        <T v="footnote" c="inkSecondary">Re-scanning: starting. Results will update when it finishes.</T>
+      </View>
     </View>
   );
   const frac = r.total ? r.done / r.total : 0;
   const overall = ((r.step - 1 + frac) / r.steps) * 100;
   const counts = r.total ? `${r.done} of ${r.total}` : "preparing";
   return (
-    <View style={{ gap: 4 }}>
-      <ProgressBar value={Math.max(overall, 3)} />
-      <T v="footnote" c="inkSecondary">
-        <T v="footnote" style={{ fontWeight: "700" }}>Re-scanning, step {r.step} of {r.steps}: {r.phase}</T>
-        {` · ${counts}${r.total ? ` (${Math.round(frac * 100)}%)` : ""}`}{r.eta_s != null ? ` · ${eta(r.eta_s)}` : ""}
-      </T>
+    <View style={{ gap: 6 }}>
+      <ProgressBar value={overall} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Lattice size={14} label="Re-scanning" />
+        <T v="footnote" c="inkSecondary" style={{ flexShrink: 1 }}>
+          <T v="footnote" style={{ fontWeight: "700" }}>Re-scanning, step {r.step} of {r.steps}: {r.phase}</T>
+          {` · ${counts}${r.total ? ` (${Math.round(frac * 100)}%)` : ""}`}{r.eta_s != null ? ` · ${eta(r.eta_s)}` : ""}
+        </T>
+      </View>
       {r.file ? <T v="caption" c="inkTertiary" style={{ fontWeight: "400" }} numberOfLines={1}>Now: {r.file}</T> : null}
       <T v="caption" c="inkTertiary" style={{ fontWeight: "400" }}>It is safe to keep browsing. Flags and similarity update when this finishes.</T>
     </View>
@@ -93,6 +99,11 @@ function SubRow({ row, max, wide, index, qs, onDelete }: { row: Row; max: number
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 {row.verify !== "not_needed" ? <Dot color={c.warning} /> : null}
                 <T v="footnote" c={row.verify === "not_needed" ? "inkTertiary" : "warning"} style={{ fontWeight: row.verify === "not_needed" ? "400" : "600" }}>{meta.verify[row.verify]}</T>
+              </View>
+            ) : row.status === "processing" ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Lattice size={11} label="Being read" />
+                <T v="footnote" c="inkTertiary">{WAITING[row.status]}</T>
               </View>
             ) : (
               <T v="footnote" c="inkTertiary">{WAITING[row.status] ?? row.status}</T>
@@ -252,11 +263,14 @@ export function AssignmentScreen({ aid }: { aid: string }) {
           {uploader.lines.map((l, i) => <T key={i} v="footnote" c={i ? "negative" : "inkSecondary"}>{l}</T>)}
           {s.rescanning ? <RescanStatus r={s.rescan} /> : null}
           {total && !s.rescanning ? (
-            <View style={{ gap: 4 }}>
+            <View style={{ gap: 6 }}>
               <ProgressBar value={((s.done + s.failed) / (total || 1)) * 100} />
-              <T v="footnote" c="inkSecondary">
-                {s.done} read, {s.processing} in progress, {s.queued} waiting{s.failed ? <T v="footnote" c="negative" style={{ fontWeight: "700" }}>, {s.failed} could not be read</T> : null}
-              </T>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                {s.processing || s.queued ? <Lattice size={14} label="Reading files" /> : null}
+                <T v="footnote" c="inkSecondary" style={{ flexShrink: 1 }}>
+                  {s.done} read, {s.processing} in progress, {s.queued} waiting{s.failed ? <T v="footnote" c="negative" style={{ fontWeight: "700" }}>, {s.failed} could not be read</T> : null}
+                </T>
+              </View>
             </View>
           ) : null}
         </Card>
