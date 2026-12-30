@@ -1,8 +1,0 @@
-/* Layout fixes for the React Bits components when they sit inside the app's React Native views. */
-.fx-blur-headline { margin: 0; }
-.fx-dot-backdrop {
-  position: absolute;
-  inset: -48px -64px;
-  z-index: 0;
-  pointer-events: none;
-}

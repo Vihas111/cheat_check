@@ -7,7 +7,7 @@ import { fmt, GRADE_LABEL, pct, useMeta, when } from "../meta";
 import { subPath, useQuery, useRouter } from "../router";
 import { radii, spacing, useColors } from "../theme";
 import { AppBar, Loading, Page, useFeedback, useWindowDrop } from "../ui/chrome";
-import { Count, SpotlightPanel } from "../ui/fx";
+import { Count } from "../ui/fx";
 import {
   Button, Card, Disclosure, Dot, Empty, FilePicker, Icon, LinkText, Menu, Pill, ProgressBar, Reveal, Select, T, Tappable, Tier, useFocusRing, web,
 } from "../ui/primitives";
@@ -230,14 +230,14 @@ export function AssignmentScreen({ aid }: { aid: string }) {
   return (
     <Page bar={bar}>
       <Reveal>
-        <SpotlightPanel>
+        <Card pad={0}>
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
             <Stat first label="Released" value={d.grades.released ?? 0} of={gradable} note="" onPress={() => setQuery({ grade: "released" })} />
             <Stat label="Drafts" value={d.grades.draft ?? 0} note="Saved, not yet released" onPress={() => setQuery({ grade: "draft" })} />
             <Stat label="Not graded" value={d.grades.none ?? 0} note={`${a.rubric.length} ${a.rubric.length === 1 ? "part" : "parts"}, out of ${fmt(a.max_score)}`} onPress={() => setQuery({ grade: "none" })} />
             <Stat label="Integrity checks" value={waiting} warn={!!waiting} note={waiting ? `flagged ${waiting === 1 ? "submission awaits" : "submissions await"} your decision` : "nothing waiting"} onPress={() => setQuery({ status: "awaiting" })} />
           </View>
-        </SpotlightPanel>
+        </Card>
       </Reveal>
 
       <Reveal delay={60}>

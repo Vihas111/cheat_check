@@ -105,8 +105,8 @@ npm run dev          # development: starts the Python server and Expo with hot r
 The built UI is committed in `checker/app/static/spa`, so you do not need Node to run the app. If you change anything in
 `checker/frontend`, run `npm run build` again and commit the result.
 Themes follow the PESUcoin design system (`src/theme`): light, dark, or system, from the icon in the top bar.
-Some animations and effects come from [React Bits](https://reactbits.dev) by David Haz (MIT + Commons Clause). They live in
-`src/reactbits` with their license, and the screens use them through `src/ui/fx.tsx`.
+The summary numbers roll to their new value with Count Up from [React Bits](https://reactbits.dev) by David Haz
+(MIT + Commons Clause). It lives in `src/reactbits` with its license, and the screens use it through `src/ui/fx.tsx`.
 
 ## Using a GPU
 

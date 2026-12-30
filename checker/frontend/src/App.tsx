@@ -12,7 +12,6 @@ import { SettingsScreen } from "./screens/Settings";
 import { SetupScreen } from "./screens/Setup";
 import { ThemeProvider } from "./theme";
 import { AppBar, FeedbackProvider, Page } from "./ui/chrome";
-import { Sparks } from "./ui/fx";
 import { Button, Reveal, T } from "./ui/primitives";
 
 function Missing() {
@@ -55,9 +54,7 @@ export default function App() {
       <RouterProvider>
         <FeedbackProvider>
           <MetaProvider>
-            <Sparks>
-              <Stage />
-            </Sparks>
+            <Stage />
           </MetaProvider>
         </FeedbackProvider>
       </RouterProvider>
