@@ -7,7 +7,8 @@ import { when } from "../meta";
 import { useRouter } from "../router";
 import { spacing, useColors } from "../theme";
 import { AppBar, Loading, Page, useFeedback } from "../ui/chrome";
-import { Button, Card, DateField, Dot, Field, Icon, Reveal, T, Tappable, web } from "../ui/primitives";
+import { BlurHeadline, DotBackdrop, Shine, SpotlightPanel } from "../ui/fx";
+import { Button, Card, DateField, Dot, Field, Icon, Reveal, T, Tappable } from "../ui/primitives";
 
 function NewAssignmentForm() {
   const { navigate } = useRouter();
@@ -82,19 +83,21 @@ export function Home() {
   if (!data.length) {
     return (
       <Page bar={<AppBar title="Grader" actions={<Button label="Settings" onPress={() => navigate("/settings")} />} />} narrow>
-        <Reveal>
-          <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
-            <T v="display">Grade PDF submissions on this computer</T>
-            <T c="inkSecondary">
-              Open a submission, use the marking panel to enter marks by rubric, write feedback and release grades when you are ready. The built-in similarity check points out screenshots, typed answers, tables and graphs that also appear in other submissions. It only makes suggestions: you decide what, if anything, follows.
-            </T>
-            <View style={{ gap: 4, marginTop: spacing.sm }}>
-              {["Name the assignment and write its rubric.", "Drop in the PDFs. Each one opens for grading right away.", "Work through the list: mark, add feedback, release."].map((s, i) => (
-                <T key={i} c="inkSecondary">{i + 1}.  {s}</T>
-              ))}
-            </View>
+        <DotBackdrop>
+          <View style={{ gap: spacing.sm, marginBottom: spacing.md, paddingVertical: spacing.md }}>
+            <BlurHeadline text="Grade PDF submissions on this computer" />
+            <Reveal delay={260} style={{ gap: spacing.sm }}>
+              <T c="inkSecondary">
+                Open a submission, use the marking panel to enter marks by rubric, write feedback and release grades when you are ready. The built-in similarity check points out screenshots, typed answers, tables and graphs that also appear in other submissions. It only makes suggestions: you decide what, if anything, follows.
+              </T>
+              <View style={{ gap: 4, marginTop: spacing.sm }}>
+                {["Name the assignment and write its rubric.", "Drop in the PDFs. Each one opens for grading right away.", "Work through the list: mark, add feedback, release."].map((s, i) => (
+                  <T key={i} c="inkSecondary">{i + 1}.  {s}</T>
+                ))}
+              </View>
+            </Reveal>
           </View>
-        </Reveal>
+        </DotBackdrop>
         <Reveal delay={80}><NewAssignmentForm /></Reveal>
       </Page>
     );
@@ -102,7 +105,7 @@ export function Home() {
 
   return (
     <Page bar={bar}>
-      <Card pad={0}>
+      <SpotlightPanel>
         {data.map((a, i) => (
           <Reveal key={a.id} delay={i * 40}>
             <View style={{ flexDirection: "row", alignItems: "center", borderTopWidth: i ? 1 : 0, borderTopColor: c.hairline }}>
@@ -117,7 +120,7 @@ export function Home() {
                 </View>
                 {a.waiting ? (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Dot color={c.warning} /><T v="footnote" c="warning" style={{ fontWeight: "600" }}>{a.waiting} to check</T>
+                    <Dot color={c.warning} /><T v="footnote" c="warning" style={{ fontWeight: "600" }}><Shine text={`${a.waiting} to check`} color={c.warning} /></T>
                   </View>
                 ) : null}
                 <T v="footnote" c="inkSecondary">{a.released} of {a.total} released</T>
@@ -129,7 +132,7 @@ export function Home() {
             </View>
           </Reveal>
         ))}
-      </Card>
+      </SpotlightPanel>
     </Page>
   );
 }
