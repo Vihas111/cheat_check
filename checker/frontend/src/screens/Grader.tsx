@@ -461,19 +461,21 @@ export function GraderScreen({ sid }: { sid: string }) {
         <View style={web({ flex: split ? 1 : undefined, height: split ? undefined : "75vh", minHeight: split ? 0 : 420, minWidth: 0, backgroundColor: c.surfaceAlt, borderRightWidth: split ? 1 : 0, borderRightColor: c.hairline })}>
           <iframe key={`${sid}`} src={pdf} title={data.filename} style={{ width: "100%", height: "100%", border: 0, display: "block", background: "transparent" }} />
         </View>
-        <View style={web({ width: split ? 440 : "100%", backgroundColor: c.surface, overflowY: split ? "auto" : "visible" })}>
+        <View style={web({ width: split ? 440 : "100%", backgroundColor: c.surface, overflowY: split ? "auto" : "visible", overflowX: split ? "hidden" : "visible" })}>
           <Reveal key={sid} y={8} style={{ padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md }}>
             <Segmented<Tab>
               value={tab} onChange={(t) => setQuery({ tab: t === "grade" ? "" : t })}
               options={[{ value: "grade", label: "Grade" }, { value: "integrity", label: "Integrity", dot: needsCheck }]}
             />
             <StudentCard key={data.id} sub={data} onSaved={reload} />
+            <Reveal key={tab} x={tab === "integrity" ? 16 : -16} y={0} duration={240} style={{ gap: spacing.md }}>
             {tab === "grade" ? (
               <GradeTab sub={data} reload={reload} goIntegrity={() => setQuery({ tab: "integrity" })} marks={marks} feedback={feedback} dirty={dirty}
                 setMarks={(m) => { setMarks(m); setDirty(true); }} setFeedback={(v) => { setFeedback(v); setDirty(true); }} save={save} />
             ) : (
               <IntegrityTab sub={data} reload={reload} showPage={setPage} />
             )}
+            </Reveal>
           </Reveal>
         </View>
       </View>

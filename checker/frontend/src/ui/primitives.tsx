@@ -2,6 +2,7 @@ import { createElement, useEffect, useRef, useState, type ReactNode } from "reac
 import {
   Animated,
   Pressable,
+  type GestureResponderEvent,
   Text,
   TextInput,
   View,
@@ -16,6 +17,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { fontFamily, motion, radii, spacing, typography, type ElevationLevel, type TypographyVariant } from "../theme";
 import type { Palette } from "../theme/palette";
 import { useColors, useTheme } from "../theme";
+import { easeOut, prefersReducedMotion } from "./motion";
 
 /** Style props that exist on the web but not in React Native's types (cursor, position: fixed, ...). */
 export const web = (s: Record<string, unknown>) => s as unknown as ViewStyle;
@@ -70,15 +72,21 @@ export function Icon({ name, size = 18, color }: { name: string; size?: number; 
 
 // ---------- motion ----------
 
-/** Fades and lifts its children in with a spring. Once settled it stops styling, so it never traps `position: fixed`. */
-export function Reveal({ children, delay = 0, y = 10, x = 0, style }: { children: ReactNode; delay?: number; y?: number; x?: number; style?: StyleProp<ViewStyle> }) {
+/**
+ * Fades its children in while they slide the last few pixels into place. Once settled it stops styling,
+ * so it never traps `position: fixed`. With reduced motion the children simply appear.
+ */
+export function Reveal({ children, delay = 0, y = 10, x = 0, duration = motion.duration.slow, style }: {
+  children: ReactNode; delay?: number; y?: number; x?: number; duration?: number; style?: StyleProp<ViewStyle>;
+}) {
   const v = useRef(new Animated.Value(0)).current;
-  const [settled, setSettled] = useState(false);
+  const [settled, setSettled] = useState(prefersReducedMotion);
   useEffect(() => {
-    const a = Animated.spring(v, { toValue: 1, ...motion.spring.enter, delay, useNativeDriver: false });
+    if (settled) return;
+    const a = Animated.timing(v, { toValue: 1, duration, easing: easeOut, delay, useNativeDriver: false });
     a.start(({ finished }) => finished && setSettled(true));
     return () => a.stop();
-  }, [v, delay]);
+  }, [v, delay, duration]);
   const anim = settled
     ? undefined
     : { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [y, 0] }) }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [x, 0] }) }] };
@@ -141,7 +149,7 @@ export function Button({ label, onPress, variant = "tonal", small, disabled, loa
   );
 }
 
-export function IconButton({ icon, onPress, label, size = 40 }: { icon: string; onPress: () => void; label: string; size?: number }) {
+export function IconButton({ icon, onPress, label, size = 40 }: { icon: string; onPress: (e: GestureResponderEvent) => void; label: string; size?: number }) {
   const c = useColors();
   const press = usePressScale(0.9);
   return (
@@ -342,9 +350,10 @@ export function Segmented<V extends string>({ value, options, onChange, small }:
       placed.current = true;
       return;
     }
+    const duration = prefersReducedMotion() ? 0 : motion.duration.normal;
     Animated.parallel([
-      Animated.spring(x, { toValue: l.x, ...motion.spring.enter, useNativeDriver: false }),
-      Animated.spring(w, { toValue: l.w, ...motion.spring.enter, useNativeDriver: false }),
+      Animated.timing(x, { toValue: l.x, duration, easing: easeOut, useNativeDriver: false }),
+      Animated.timing(w, { toValue: l.w, duration, easing: easeOut, useNativeDriver: false }),
     ]).start();
   }, [box, value, x, w]);
   const h = small ? 28 : 34;
@@ -487,7 +496,7 @@ export function Disclosure({ title, children, initiallyOpen }: { title: string; 
         <Icon name={open ? "down" : "right"} size={15} color={c.inkTertiary} />
         <T v="footnote" c="anchor" style={{ fontWeight: "600" }}>{title}</T>
       </Pressable>
-      {open ? <Reveal y={-4}>{children}</Reveal> : null}
+      {open ? <Reveal y={-4} duration={200}>{children}</Reveal> : null}
     </View>
   );
 }
