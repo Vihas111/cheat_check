@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { useColorScheme } from "react-native";
 
 import { ThemeContext, type ThemePreference } from "./context";
@@ -19,8 +19,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const scheme = preference === "system" ? system : preference;
   const colors = palettes[scheme];
 
-  // Page background and native controls (scrollbars, date pickers) follow the scheme.
-  useEffect(() => {
+  // Page background and native controls (scrollbars, date pickers) follow the scheme. A layout effect, so the
+  // theme wipe's snapshot of the new theme already has them.
+  useLayoutEffect(() => {
     document.body.style.backgroundColor = colors.canvas;
     document.body.style.fontFamily = fontFamily;
     document.documentElement.style.colorScheme = scheme;

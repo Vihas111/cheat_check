@@ -1,18 +1,27 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, View, type GestureResponderEvent } from "react-native";
 
 import { useRouter } from "../router";
 import { layout, radii, spacing, useColors, useTheme } from "../theme";
+import { themeWipe } from "./motion";
 import { Button, Card, Icon, IconButton, LinkText, Reveal, T, web } from "./primitives";
 
 // ---------- app bar ----------
 
 function ThemeToggle() {
-  const { preference, setPreference } = useTheme();
-  const c = useColors();
+  const { preference, setPreference, scheme } = useTheme();
   const next = { system: "light", light: "dark", dark: "system" } as const;
   const icon = { system: "system", light: "sun", dark: "moon" }[preference];
-  return <IconButton icon={icon} label={`Theme: ${preference}. Click to change.`} onPress={() => setPreference(next[preference])} />;
+  const change = (e: GestureResponderEvent) => {
+    const to = next[preference];
+    const target = to === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : to;
+    if (target === scheme) return setPreference(to);
+    // The wipe grows from the button: from the pointer when clicked, from the button's corner of the bar from the keyboard.
+    const ev = e.nativeEvent as unknown as { clientX?: number; clientY?: number };
+    const x = ev.clientX || innerWidth - 36, y = ev.clientY || 32;
+    themeWipe(() => setPreference(to), x, y);
+  };
+  return <IconButton icon={icon} label={`Theme: ${preference}. Click to change.`} onPress={change} />;
 }
 
 export type Crumb = { label: string; to: string };
@@ -116,7 +125,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       {children}
       {toast ? (
         <View pointerEvents="box-none" style={web({ position: "fixed", left: 0, right: 0, bottom: 24, zIndex: 100, alignItems: "center", paddingHorizontal: 16 })}>
-          <Reveal key={toast.id} y={16}>
+          <Reveal key={toast.id} y={12} duration={240}>
             <View accessibilityRole="alert" style={[{ flexDirection: "row", alignItems: "center", gap: 14, maxWidth: 560, paddingVertical: 12, paddingLeft: 18, paddingRight: 12, borderRadius: radii.md, backgroundColor: toast.tone === "error" ? c.negative : c.ink }, web(shadow("lg"))]}>
               <T v="callout" style={{ color: toast.tone === "error" ? "#fff" : c.canvas, flexShrink: 1 }}>{toast.text}</T>
               {toast.action ? <Button small variant="plain" label={toast.action.label} onPress={() => { toast.action?.onPress(); setToast(null); }} style={{ backgroundColor: c.surface, borderRadius: radii.pill }} /> : null}
@@ -128,7 +137,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       {ask ? (
         <View style={web({ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 120, alignItems: "center", justifyContent: "center", padding: 16 })}>
           <Pressable accessibilityLabel="Cancel" onPress={() => answer(false)} style={web({ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.scrim })} />
-          <Reveal y={12} style={{ width: "100%", maxWidth: 440 }}>
+          <Reveal y={8} duration={200} style={{ width: "100%", maxWidth: 440 }}>
             <Card elevation="lg" style={{ gap: spacing.md }}>
               <T v="body">{ask.text}</T>
               <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm }}>

@@ -42,10 +42,13 @@ function Screen() {
   }
 }
 
-/** Each new address slides its screen in from the side it came from, so moving around feels physical. */
+/**
+ * Each new address fades its screen in while it slides a short way in from the side it came from:
+ * from the right when you go deeper, from the left when you go back.
+ */
 function Stage() {
   const { route, direction } = useRouter();
-  return <Reveal key={route.path} x={direction * 28} y={0}><Screen /></Reveal>;
+  return <Reveal key={route.path} x={direction * 16} y={0} duration={260}><Screen /></Reveal>;
 }
 
 export default function App() {
