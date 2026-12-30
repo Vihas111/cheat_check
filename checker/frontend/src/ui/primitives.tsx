@@ -2,6 +2,7 @@ import { createElement, useEffect, useRef, useState, type ReactNode } from "reac
 import {
   Animated,
   Pressable,
+  StyleSheet,
   type GestureResponderEvent,
   Text,
   TextInput,
@@ -53,12 +54,6 @@ export function Icon({ name, size = 18, color }: { name: string; size?: number; 
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       {name === "sun" && <Circle cx={12} cy={12} r={4} />}
-      {name === "system" && (
-        <>
-          <Circle cx={12} cy={12} r={8} />
-          <Path d="M12 4a8 8 0 0 1 0 16z" fill={color} />
-        </>
-      )}
       {name === "search" && (
         <>
           <Circle cx={11} cy={11} r={7} />
@@ -245,15 +240,66 @@ export function Dot({ color }: { color: string }) {
   return <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} />;
 }
 
-export function ProgressBar({ value, height = 4 }: { value: number; height?: number }) {
+/**
+ * A thin rounded track with a solid fill that eases to each new value. Any progress above zero shows at
+ * least a round cap, so a just-started job is visible. Without a value it runs indeterminate: a short
+ * segment glides along the track (it stays still with reduced motion).
+ */
+export function ProgressBar({ value, height = 6 }: { value?: number; height?: number }) {
   const c = useColors();
-  const v = useRef(new Animated.Value(value)).current;
+  const pct = value === undefined ? 0 : Math.max(0, Math.min(100, value));
+  const v = useRef(new Animated.Value(pct)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: Math.max(0, Math.min(100, value)), duration: motion.duration.slow, useNativeDriver: false }).start();
-  }, [v, value]);
+    if (value === undefined) return;
+    Animated.timing(v, { toValue: pct, duration: prefersReducedMotion() ? 0 : motion.duration.slow, easing: easeOut, useNativeDriver: false }).start();
+  }, [v, pct, value]);
+  const track = { height, borderRadius: height / 2, backgroundColor: c.hairline, overflow: "hidden" as const };
+  if (value === undefined) {
+    return (
+      <View accessibilityRole="progressbar" style={track}>
+        <View style={[web({ position: "absolute", top: 0, bottom: 0, left: "35%", width: "30%", borderRadius: height / 2, backgroundColor: c.anchor }), !prefersReducedMotion() && keyframed.slide]} />
+      </View>
+    );
+  }
   return (
-    <View style={{ height, borderRadius: height / 2, backgroundColor: c.surfaceAlt, overflow: "hidden" }}>
-      <Animated.View style={{ height, borderRadius: height / 2, backgroundColor: c.anchor, width: v.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] }) }} />
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} style={track}>
+      <Animated.View style={{ height, minWidth: pct > 0 ? height : 0, borderRadius: height / 2, backgroundColor: c.anchor, width: v.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] }) }} />
+    </View>
+  );
+}
+
+// react-native-web compiles animationKeyframes into CSS @keyframes, but only in StyleSheet.create, not inline.
+const keyframed = StyleSheet.create({
+  slide: web({
+    animationKeyframes: [{ "0%": { left: "-30%" }, "100%": { left: "100%" } }],
+    animationDuration: "1.4s", animationTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)", animationIterationCount: "infinite",
+  }),
+  pulse: web({
+    animationKeyframes: [{ "0%": { opacity: 0.22, transform: "scale(0.72)" }, "40%": { opacity: 1, transform: "scale(1)" }, "80%": { opacity: 0.22, transform: "scale(0.72)" }, "100%": { opacity: 0.22, transform: "scale(0.72)" } }],
+    animationDuration: "1.2s", animationTimingFunction: "ease-in-out", animationIterationCount: "infinite",
+  }),
+});
+
+/**
+ * A 3 by 3 lattice of small squares that light up in a diagonal wave, shown while files are being read
+ * or re-scanned. With reduced motion the lattice stays still.
+ */
+export function Lattice({ size = 18, color, label = "Working" }: { size?: number; color?: string; label?: string }) {
+  const c = useColors();
+  const reduce = prefersReducedMotion();
+  const cell = size / 4.2;
+  const gap = (size - cell * 3) / 2;
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={label} style={{ width: size, height: size, flexDirection: "row", flexWrap: "wrap", gap }}>
+      {Array.from({ length: 9 }, (_, i) => (
+        <View
+          key={i}
+          style={[
+            { width: cell, height: cell, borderRadius: cell * 0.28, backgroundColor: color ?? c.anchor },
+            reduce ? { opacity: [1, 0.6, 0.3, 0.6, 0.3, 0.6, 0.3, 0.6, 1][i] } : [keyframed.pulse, web({ opacity: 0.22, animationDelay: `${((i % 3) + Math.floor(i / 3)) * 0.1}s` })],
+          ]}
+        />
+      ))}
     </View>
   );
 }

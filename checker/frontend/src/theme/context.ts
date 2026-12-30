@@ -3,8 +3,8 @@ import { createContext, useContext } from "react";
 import { elevationByScheme, type ElevationLevel } from "./metrics";
 import { palettes, type ColorScheme, type Palette } from "./palette";
 
-/** What the user chose. "system" follows the OS. */
-export type ThemePreference = ColorScheme | "system";
+/** The theme in use: light or dark. Until the user picks one, it starts from the system's setting. */
+export type ThemePreference = ColorScheme;
 
 export type Theme = {
   scheme: ColorScheme;
@@ -18,7 +18,7 @@ export const ThemeContext = createContext<Theme>({
   scheme: "light",
   colors: palettes.light,
   shadow: (l) => ({ boxShadow: elevationByScheme.light[l] }),
-  preference: "system",
+  preference: "light",
   setPreference: () => {},
 });
 

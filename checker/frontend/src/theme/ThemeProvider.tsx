@@ -8,15 +8,17 @@ import { palettes } from "./palette";
 // Same key the old server-rendered pages used, so a saved choice carries over.
 const KEY = "theme";
 
-function stored(): ThemePreference {
+function stored(): ThemePreference | null {
   const v = localStorage.getItem(KEY);
-  return v === "light" || v === "dark" ? v : "system";
+  return v === "light" || v === "dark" ? v : null;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme() === "dark" ? "dark" : "light";
-  const [preference, setPref] = useState<ThemePreference>(stored);
-  const scheme = preference === "system" ? system : preference;
+  // Light or dark. Until the user picks one with the theme button, the app starts in the system's scheme.
+  const [picked, setPicked] = useState<ThemePreference | null>(stored);
+  const scheme = picked ?? system;
+  const preference = scheme;
   const colors = palettes[scheme];
 
   // Page background and native controls (scrollbars, date pickers) follow the scheme. A layout effect, so the
@@ -28,9 +30,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [scheme, colors]);
 
   const setPreference = useCallback((next: ThemePreference) => {
-    setPref(next);
-    if (next === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, next);
+    setPicked(next);
+    localStorage.setItem(KEY, next);
   }, []);
 
   const value = useMemo(

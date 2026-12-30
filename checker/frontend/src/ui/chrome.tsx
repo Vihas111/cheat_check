@@ -9,19 +9,16 @@ import { Button, Card, Icon, IconButton, LinkText, Reveal, T, web } from "./prim
 // ---------- app bar ----------
 
 function ThemeToggle() {
-  const { preference, setPreference, scheme } = useTheme();
-  const next = { system: "light", light: "dark", dark: "system" } as const;
-  const icon = { system: "system", light: "sun", dark: "moon" }[preference];
+  const { scheme, setPreference } = useTheme();
+  const to = scheme === "light" ? "dark" : "light";
   const change = (e: GestureResponderEvent) => {
-    const to = next[preference];
-    const target = to === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : to;
-    if (target === scheme) return setPreference(to);
     // The wipe grows from the button: from the pointer when clicked, from the button's corner of the bar from the keyboard.
     const ev = e.nativeEvent as unknown as { clientX?: number; clientY?: number };
     const x = ev.clientX || innerWidth - 36, y = ev.clientY || 32;
     themeWipe(() => setPreference(to), x, y);
   };
-  return <IconButton icon={icon} label={`Theme: ${preference}. Click to change.`} onPress={change} />;
+  // The icon shows where a click takes you: a moon in light mode, a sun in dark mode.
+  return <IconButton icon={to === "dark" ? "moon" : "sun"} label={`Switch to the ${to} theme`} onPress={change} />;
 }
 
 export type Crumb = { label: string; to: string };
